@@ -82,7 +82,7 @@ You can also start from scratch:
 
 ```yaml
 packages:
-  smart_edge: github://mrnitinsaxena/smart-edge-pro-sensor/pro_sensor/pro-sensor-sen0395.yaml@v2026.12.01
+  smart_edge: github://mrnitinsaxena/smart-edge-pro-sensor/pro_sensor/pro-sensor-sen0395.yaml@v2026.12.02
 
 wifi:
   ssid: !secret wifi_ssid
@@ -220,6 +220,7 @@ Each board revision has its own pin file in `pro_sensor/hardware/` and its own s
 
 - **Time zone:** taken automatically from your Home Assistant (2026.3 or newer).
 - **Radar first start (LD2410, LD2412, LD2450):** the radar's own Bluetooth is switched off, and a presence delay of 0 is set to 30 s. This happens once; you can change both afterwards.
+- **Presence delay:** every model with a radar has a **Presence delay** setting (Configuration, 0–60 min, default 5 min). Presence stays on for that long after the radar itself reports nobody, so the total hold time is the radar's own delay (LD Presence delay / Timeout, MR24HPC1 No Person State, SEN0395 Latency OFF, SEN0609 Off Latency) plus Presence delay. Set it to 0 to use only the radar's own delay.
 - **Alerts and Wi-Fi:** the device normally restarts after 15 minutes without Wi-Fi. During an alert it waits, so the siren keeps sounding.
 - **Sensor updates:** temperature, humidity and light are reported when they change (±0.2 °C, ±1 %, ±10 %) or at least every 5 minutes, keeping your Home Assistant database small.
 - **Diagnostics:** CPU temperature, uptime and the Home Assistant connection sensor are hidden by default; enable them under the device's entities if you need them.
