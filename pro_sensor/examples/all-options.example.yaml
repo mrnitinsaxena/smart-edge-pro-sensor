@@ -41,6 +41,8 @@ substitutions:
 
   # ── Presence radar 2 (dual-radar boards; UART on GPIO 26/27) ──
   radar2_ld2450: false          # HLK-LD2450 (not with radar1_ld2450)
+  # Presence delay (0-60 min, default 5; models with a radar) is set in Home Assistant under Configuration;
+  # it keeps Presence on for that long after the radar's own delay ends.
 
   # ── IR remotes (all built in; each user picks their brand in Home Assistant) ──
   ir_samsung_tv: true
@@ -75,4 +77,4 @@ substitutions:
   # board_reserve_ma: "300"
 
 packages:
-  core: github://mrnitinsaxena/smart-edge-pro-sensor/pro_sensor/packages/core.yaml@v2026.12.01
+  core: github://mrnitinsaxena/smart-edge-pro-sensor/pro_sensor/packages/core.yaml@v2026.12.02
