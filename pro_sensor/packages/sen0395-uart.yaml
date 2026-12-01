@@ -36,6 +36,7 @@ switch:
   - platform: dfrobot_sen0395
     dfrobot_sen0395_id: ${sen0395_id}
     type: presence_via_uart
+    disabled_by_default: true   # ESPHome can't read this back from the radar, so it would show the wrong state
     name: ${sen0395_prefix}Presence via UART
     id: ${sen0395_id}_presence_via_uart
     icon: mdi:motion-sensor
@@ -43,6 +44,7 @@ switch:
   - platform: dfrobot_sen0395
     dfrobot_sen0395_id: ${sen0395_id}
     type: start_after_boot
+    disabled_by_default: true   # ESPHome can't read this back from the radar, so it would show the wrong state
     name: ${sen0395_prefix}Start on Boot
     id: ${sen0395_id}_start_after_boot
     icon: mdi:refresh-auto
@@ -50,6 +52,7 @@ switch:
   - platform: dfrobot_sen0395
     dfrobot_sen0395_id: ${sen0395_id}
     type: turn_on_led
+    disabled_by_default: true   # ESPHome can't read this back from the radar, so it would show the wrong state
     name: ${sen0395_prefix}LED ON
     id: ${sen0395_id}_turn_on_led
     icon: mdi:led-on
@@ -60,8 +63,17 @@ button:
     name: ${sen0395_prefix}Save Settings
     icon: mdi:content-save-cog-outline
     entity_category: config
-    on_press:  
-      - dfrobot_sen0395.settings: 
+    on_press:
+      # Start after power-on and presence over UART are always switched on. Queued here so they
+      # run inside the same stop -> change -> save -> start sequence and the radar saves only once.
+      - lambda: |-
+          using esphome::dfrobot_sen0395::CommandType;
+          if (id(${sen0395_id}).has_queue_room(13)) {
+            id(${sen0395_id}).enqueue(CommandType::COMMAND_TYPE_POWER, 0);
+            id(${sen0395_id}).enqueue(CommandType::COMMAND_TYPE_SENSOR_CFG_START, 1);
+            id(${sen0395_id}).enqueue(CommandType::COMMAND_TYPE_UART_OUTPUT, 1);
+          }
+      - dfrobot_sen0395.settings:
           id: ${sen0395_id}
           detection_segments:  
             - !lambda |-  

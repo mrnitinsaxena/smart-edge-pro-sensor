@@ -180,6 +180,15 @@ uart:
               }
             }
 
+# Refresh the sliders from the radar 30 s after start-up, so they show the values the
+# radar is really using (the ESP32's saved copies can differ from the radar's).
+esphome:
+  on_boot:
+    - priority: -200
+      then:
+        - delay: 30s
+        - button.press: ${sen0609_id}_refresh_setting
+
 binary_sensor: 
   - platform: template
     name: Presence

@@ -46,76 +46,78 @@ number:
       name: ${ld2412_prefix}Minimum Distance Gate
     max_distance_gate:
       name: ${ld2412_prefix}Maximum Distance Gate
-    # gate_0:
-    #   move_threshold:
-    #     name: ${ld2412_prefix}Gate 0 move threshold
-    #   still_threshold:
-    #     name: ${ld2412_prefix}Gate 0 still threshold
-    # gate_1:
-    #   move_threshold:
-    #     name: ${ld2412_prefix}Gate 1 move threshold
-    #   still_threshold:
-    #     name: ${ld2412_prefix}Gate 1 still threshold
-    # gate_2:
-    #   move_threshold:
-    #     name: ${ld2412_prefix}Gate 2 move threshold
-    #   still_threshold:
-    #     name: ${ld2412_prefix}Gate 2 still threshold
-    # gate_3:
-    #   move_threshold:
-    #     name: ${ld2412_prefix}Gate 3 move threshold
-    #   still_threshold:
-    #     name: ${ld2412_prefix}Gate 3 still threshold
-    # gate_4:
-    #   move_threshold:
-    #     name: ${ld2412_prefix}Gate 4 move threshold
-    #   still_threshold:
-    #     name: ${ld2412_prefix}Gate 4 still threshold
-    # gate_5:
-    #   move_threshold:
-    #     name: ${ld2412_prefix}Gate 5 move threshold
-    #   still_threshold:
-    #     name: ${ld2412_prefix}Gate 5 still threshold
-    # gate_6:
-    #   move_threshold:
-    #     name: ${ld2412_prefix}Gate 6 move threshold
-    #   still_threshold:
-    #     name: ${ld2412_prefix}Gate 6 still threshold
-    # gate_7:
-    #   move_threshold:
-    #     name: ${ld2412_prefix}Gate 7 move threshold
-    #   still_threshold:
-    #     name: ${ld2412_prefix}Gate 7 still threshold
-    # gate_8:
-    #   move_threshold:
-    #     name: ${ld2412_prefix}Gate 8 move threshold
-    #   still_threshold:
-    #     name: ${ld2412_prefix}Gate 8 still threshold
-    # gate_9:
-    #   move_threshold:
-    #     name: ${ld2412_prefix}Gate 9 Move Threshold
-    #   still_threshold:
-    #     name: ${ld2412_prefix}Gate 9 Still Threshold
-    # gate_10:
-    #   move_threshold:
-    #     name: ${ld2412_prefix}Gate 10 Move Threshold
-    #   still_threshold:
-    #     name: ${ld2412_prefix}Gate 10 Still Threshold
-    # gate_11:
-    #   move_threshold:
-    #     name: ${ld2412_prefix}Gate 11 Move Threshold
-    #   still_threshold:
-    #     name: ${ld2412_prefix}Gate 11 Still Threshold
-    # gate_12:
-    #   move_threshold:
-    #     name: ${ld2412_prefix}Gate 12 Move Threshold
-    #   still_threshold:
-    #     name: ${ld2412_prefix}Gate 12 Still Threshold
-    # gate_13:
-    #   move_threshold:
-    #     name: ${ld2412_prefix}Gate 13 Move Threshold
-    #   still_threshold:
-    #     name: ${ld2412_prefix}Gate 13 Still Threshold
+    # Per-gate sensitivity: a gate only counts a target above its threshold (0-100).
+    # Raise gate 0/1 to ignore noise or reflections right in front of the sensor.
+    gate_0:
+      move_threshold:
+        name: ${ld2412_prefix}Gate 0 move threshold
+      still_threshold:
+        name: ${ld2412_prefix}Gate 0 still threshold
+    gate_1:
+      move_threshold:
+        name: ${ld2412_prefix}Gate 1 move threshold
+      still_threshold:
+        name: ${ld2412_prefix}Gate 1 still threshold
+    gate_2:
+      move_threshold:
+        name: ${ld2412_prefix}Gate 2 move threshold
+      still_threshold:
+        name: ${ld2412_prefix}Gate 2 still threshold
+    gate_3:
+      move_threshold:
+        name: ${ld2412_prefix}Gate 3 move threshold
+      still_threshold:
+        name: ${ld2412_prefix}Gate 3 still threshold
+    gate_4:
+      move_threshold:
+        name: ${ld2412_prefix}Gate 4 move threshold
+      still_threshold:
+        name: ${ld2412_prefix}Gate 4 still threshold
+    gate_5:
+      move_threshold:
+        name: ${ld2412_prefix}Gate 5 move threshold
+      still_threshold:
+        name: ${ld2412_prefix}Gate 5 still threshold
+    gate_6:
+      move_threshold:
+        name: ${ld2412_prefix}Gate 6 move threshold
+      still_threshold:
+        name: ${ld2412_prefix}Gate 6 still threshold
+    gate_7:
+      move_threshold:
+        name: ${ld2412_prefix}Gate 7 move threshold
+      still_threshold:
+        name: ${ld2412_prefix}Gate 7 still threshold
+    gate_8:
+      move_threshold:
+        name: ${ld2412_prefix}Gate 8 move threshold
+      still_threshold:
+        name: ${ld2412_prefix}Gate 8 still threshold
+    gate_9:
+      move_threshold:
+        name: ${ld2412_prefix}Gate 9 move threshold
+      still_threshold:
+        name: ${ld2412_prefix}Gate 9 still threshold
+    gate_10:
+      move_threshold:
+        name: ${ld2412_prefix}Gate 10 move threshold
+      still_threshold:
+        name: ${ld2412_prefix}Gate 10 still threshold
+    gate_11:
+      move_threshold:
+        name: ${ld2412_prefix}Gate 11 move threshold
+      still_threshold:
+        name: ${ld2412_prefix}Gate 11 still threshold
+    gate_12:
+      move_threshold:
+        name: ${ld2412_prefix}Gate 12 move threshold
+      still_threshold:
+        name: ${ld2412_prefix}Gate 12 still threshold
+    gate_13:
+      move_threshold:
+        name: ${ld2412_prefix}Gate 13 move threshold
+      still_threshold:
+        name: ${ld2412_prefix}Gate 13 still threshold
 
 switch:
   - platform: ld2412
@@ -178,76 +180,106 @@ sensor:
     detection_distance:
       name: ${ld2412_prefix}Detection Distance
       entity_category: diagnostic
-    # gate_0:
-    #   move_energy:
-    #     name: ${ld2412_prefix}Gate 0 move energy
-    #   still_energy:
-    #     name: ${ld2412_prefix}Gate 0 still energy
-    # gate_1:
-    #   move_energy:
-    #     name: ${ld2412_prefix}Gate 1 move energy
-    #   still_energy:
-    #     name: ${ld2412_prefix}Gate 1 still energy
-    # gate_2:
-    #   move_energy:
-    #     name: ${ld2412_prefix}Gate 2 move energy
-    #   still_energy:
-    #     name: ${ld2412_prefix}Gate 2 still energy
-    # gate_3:
-    #   move_energy:
-    #     name: ${ld2412_prefix}Gate 3 move energy
-    #   still_energy:
-    #     name: ${ld2412_prefix}Gate 3 still energy
-    # gate_4:
-    #   move_energy:
-    #     name: ${ld2412_prefix}Gate 4 move energy
-    #   still_energy:
-    #     name: ${ld2412_prefix}Gate 4 still energy
-    # gate_5:
-    #   move_energy:
-    #     name: ${ld2412_prefix}Gate 5 move energy
-    #   still_energy:
-    #     name: ${ld2412_prefix}Gate 5 still energy
-    # gate_6:
-    #   move_energy:
-    #     name: ${ld2412_prefix}Gate 6 move energy
-    #   still_energy:
-    #     name: ${ld2412_prefix}Gate 6 still energy
-    # gate_7:
-    #   move_energy:
-    #     name: ${ld2412_prefix}Gate 7 move energy
-    #   still_energy:
-    #     name: ${ld2412_prefix}Gate 7 still energy
-    # gate_8:
-    #   move_energy:
-    #     name: ${ld2412_prefix}Gate 8 move energy
-    #   still_energy:
-    #     name: ${ld2412_prefix}Gate 8 still energy
-    # gate_9:
-    #   move_energy:
-    #     name: ${ld2412_prefix}Gate 9 move energy
-    #   still_energy:
-    #     name: ${ld2412_prefix}Gate 9 still energy
-    # gate_10:
-    #   move_energy:
-    #     name: ${ld2412_prefix}Gate 10 move energy
-    #   still_energy:
-    #     name: ${ld2412_prefix}Gate 10 still energy
-    # gate_11:
-    #   move_energy:
-    #     name: ${ld2412_prefix}Gate 11 move energy
-    #   still_energy:
-    #     name: ${ld2412_prefix}Gate 11 still energy
-    # gate_12:
-    #   move_energy:
-    #     name: ${ld2412_prefix}Gate 12 move energy
-    #   still_energy:
-    #     name: ${ld2412_prefix}Gate 12 still energy
-    # gate_13:
-    #   move_energy:
-    #     name: ${ld2412_prefix}Gate 13 move energy
-    #   still_energy:
-    #     name: ${ld2412_prefix}Gate 13 still energy
+    # Per-gate energy (0-100): only reported while Engineering Mode is on. Use it to see
+    # which gates pick up noise, then raise those gates' thresholds.
+    gate_0:
+      move_energy:
+        name: ${ld2412_prefix}Gate 0 move energy
+        entity_category: diagnostic
+      still_energy:
+        name: ${ld2412_prefix}Gate 0 still energy
+        entity_category: diagnostic
+    gate_1:
+      move_energy:
+        name: ${ld2412_prefix}Gate 1 move energy
+        entity_category: diagnostic
+      still_energy:
+        name: ${ld2412_prefix}Gate 1 still energy
+        entity_category: diagnostic
+    gate_2:
+      move_energy:
+        name: ${ld2412_prefix}Gate 2 move energy
+        entity_category: diagnostic
+      still_energy:
+        name: ${ld2412_prefix}Gate 2 still energy
+        entity_category: diagnostic
+    gate_3:
+      move_energy:
+        name: ${ld2412_prefix}Gate 3 move energy
+        entity_category: diagnostic
+      still_energy:
+        name: ${ld2412_prefix}Gate 3 still energy
+        entity_category: diagnostic
+    gate_4:
+      move_energy:
+        name: ${ld2412_prefix}Gate 4 move energy
+        entity_category: diagnostic
+      still_energy:
+        name: ${ld2412_prefix}Gate 4 still energy
+        entity_category: diagnostic
+    gate_5:
+      move_energy:
+        name: ${ld2412_prefix}Gate 5 move energy
+        entity_category: diagnostic
+      still_energy:
+        name: ${ld2412_prefix}Gate 5 still energy
+        entity_category: diagnostic
+    gate_6:
+      move_energy:
+        name: ${ld2412_prefix}Gate 6 move energy
+        entity_category: diagnostic
+      still_energy:
+        name: ${ld2412_prefix}Gate 6 still energy
+        entity_category: diagnostic
+    gate_7:
+      move_energy:
+        name: ${ld2412_prefix}Gate 7 move energy
+        entity_category: diagnostic
+      still_energy:
+        name: ${ld2412_prefix}Gate 7 still energy
+        entity_category: diagnostic
+    gate_8:
+      move_energy:
+        name: ${ld2412_prefix}Gate 8 move energy
+        entity_category: diagnostic
+      still_energy:
+        name: ${ld2412_prefix}Gate 8 still energy
+        entity_category: diagnostic
+    gate_9:
+      move_energy:
+        name: ${ld2412_prefix}Gate 9 move energy
+        entity_category: diagnostic
+      still_energy:
+        name: ${ld2412_prefix}Gate 9 still energy
+        entity_category: diagnostic
+    gate_10:
+      move_energy:
+        name: ${ld2412_prefix}Gate 10 move energy
+        entity_category: diagnostic
+      still_energy:
+        name: ${ld2412_prefix}Gate 10 still energy
+        entity_category: diagnostic
+    gate_11:
+      move_energy:
+        name: ${ld2412_prefix}Gate 11 move energy
+        entity_category: diagnostic
+      still_energy:
+        name: ${ld2412_prefix}Gate 11 still energy
+        entity_category: diagnostic
+    gate_12:
+      move_energy:
+        name: ${ld2412_prefix}Gate 12 move energy
+        entity_category: diagnostic
+      still_energy:
+        name: ${ld2412_prefix}Gate 12 still energy
+        entity_category: diagnostic
+    gate_13:
+      move_energy:
+        name: ${ld2412_prefix}Gate 13 move energy
+        entity_category: diagnostic
+      still_energy:
+        name: ${ld2412_prefix}Gate 13 still energy
+        entity_category: diagnostic
 
 # First start with this radar: switch off its Bluetooth (anyone nearby could change
 # settings with the HLKRadarTool app) and replace a presence delay of 0 with 30 s.
