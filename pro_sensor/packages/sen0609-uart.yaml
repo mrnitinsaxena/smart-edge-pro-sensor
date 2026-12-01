@@ -297,7 +297,7 @@ button:
           id: ${uart_id}
           data: !lambda |-
             char buf[64];
-            snprintf(buf, sizeof(buf), "setRange %.1f %.1f", id(${sen0609_id}_minimum_distance).state, id(${sen0609_id}_maximum_distance).state);
+            snprintf(buf, sizeof(buf), "setRange %.1f %.1f\r\n", id(${sen0609_id}_minimum_distance).state, id(${sen0609_id}_maximum_distance).state);
             std::string ms(buf);
             return std::vector<unsigned char>(ms.begin(), ms.end());
       - delay: 1s
@@ -337,7 +337,7 @@ button:
                 id: ${uart_id}
                 data: !lambda |-
                   char buf[64];
-                  snprintf(buf, sizeof(buf), "setSensitivity %.0f %.0f", id(${sen0609_id}_sensitivity).state, id(${sen0609_id}_trigger_sensitivity).state);
+                  snprintf(buf, sizeof(buf), "setSensitivity %.0f %.0f\r\n", id(${sen0609_id}_sensitivity).state, id(${sen0609_id}_trigger_sensitivity).state);
                   std::string mss(buf);
                   return std::vector<unsigned char>(mss.begin(), mss.end());
             - delay: 1s
@@ -346,7 +346,7 @@ button:
                 id: ${uart_id}
                 data: !lambda |-
                   char buf[64];
-                  snprintf(buf, sizeof(buf), "setLatency %.2f %.0f", id(${sen0609_id}_on_latency).state, id(${sen0609_id}_off_latency).state);
+                  snprintf(buf, sizeof(buf), "setLatency %.2f %.0f\r\n", id(${sen0609_id}_on_latency).state, id(${sen0609_id}_off_latency).state);
                   std::string mss(buf);
                   return std::vector<unsigned char>(mss.begin(), mss.end());
             - delay: 1s
@@ -355,7 +355,7 @@ button:
                 id: ${uart_id}
                 data: !lambda |-
                   char buf[64];
-                  snprintf(buf, sizeof(buf), "setTrigRange %.1f", id(${sen0609_id}_trigger_distance).state);
+                  snprintf(buf, sizeof(buf), "setTrigRange %.1f\r\n", id(${sen0609_id}_trigger_distance).state);
                   std::string mss(buf);
                   return std::vector<unsigned char>(mss.begin(), mss.end());
             - delay: 1s
@@ -378,7 +378,7 @@ button:
                 id: ${uart_id}
                 data: !lambda |-
                   char buf[64];
-                  snprintf(buf, sizeof(buf), "setThrFactor %.1f", id(${sen0609_id}_threshold_factor).state);
+                  snprintf(buf, sizeof(buf), "setThrFactor %.1f\r\n", id(${sen0609_id}_threshold_factor).state);
                   std::string mss(buf);
                   return std::vector<unsigned char>(mss.begin(), mss.end());
             - delay: 1s
