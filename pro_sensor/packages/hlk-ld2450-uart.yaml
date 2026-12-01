@@ -25,6 +25,9 @@ binary_sensor:
     has_target:
       name: Presence${name_suffix}
       device_class: occupancy
+      icon: ""                    # empty = Home Assistant's occupancy (house) icon
+      filters:
+        - delayed_off: !lambda "return id(presence_delay).state * 60000;"
     has_moving_target:
       name: Motion${name_suffix}
       device_class: motion

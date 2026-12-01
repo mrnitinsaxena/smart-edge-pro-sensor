@@ -23,7 +23,9 @@ binary_sensor:
       name: Presence
       id: ${ld2410_id}_presence
       device_class: occupancy
-      icon: mdi:home-outline
+      icon: ""                    # empty = Home Assistant's occupancy (house) icon
+      filters:
+        - delayed_off: !lambda "return id(presence_delay).state * 60000;"
     has_moving_target:
       name: Motion
       id: ${ld2410_id}_motion

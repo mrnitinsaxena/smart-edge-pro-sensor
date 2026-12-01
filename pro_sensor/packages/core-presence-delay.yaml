@@ -1,0 +1,17 @@
+# Included on every model with a radar (see core.yaml).
+# Presence delay: keeps Presence on for this many minutes after the radar reports nobody.
+# It adds to the radar's own delay (LD Presence delay / Timeout, MR24HPC1 No Person State,
+# SEN0395 Latency OFF, SEN0609 Off Latency), which is left unchanged. 0 = radar's own delay only.
+number:
+  - platform: template
+    name: Presence delay
+    id: presence_delay
+    min_value: 0
+    max_value: 60
+    initial_value: 5
+    optimistic: true
+    step: 1
+    restore_value: true
+    unit_of_measurement: min
+    icon: mdi:timer-edit-outline
+    entity_category: config

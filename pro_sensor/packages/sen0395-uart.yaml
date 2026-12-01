@@ -20,9 +20,10 @@ binary_sensor:
     name: Presence
     id: ${sen0395_id}_presence
     device_class: occupancy
+    icon: ""                      # empty = Home Assistant's occupancy (house) icon
     filters:
       - delayed_on: 0s
-      - delayed_off: !lambda "return id(${sen0395_id}_presence_delay).state * 60000;"
+      - delayed_off: !lambda "return id(presence_delay).state * 60000;"
 
 switch:
   - platform: dfrobot_sen0395
@@ -156,16 +157,3 @@ number:
     mode: box
     # set_action:   
     #   button.press: ${sen0395_id}_settings
-
-  - platform: template
-    name: ${sen0395_prefix}Presence delay
-    id: ${sen0395_id}_presence_delay
-    min_value: 1
-    max_value: 60
-    initial_value: 2
-    optimistic: true
-    step: 1
-    restore_value: true
-    unit_of_measurement: min
-    icon: mdi:timer-edit-outline
-    entity_category: config

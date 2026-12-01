@@ -22,6 +22,9 @@ binary_sensor:
       name: Presence
       id: ${mr24hpc1_id}_presence
       device_class: occupancy
+      icon: ""                    # empty = Home Assistant's occupancy (house) icon
+      filters:
+        - delayed_off: !lambda "return id(presence_delay).state * 60000;"
 
   - platform: template
     id: ${mr24hpc1_id}_motion

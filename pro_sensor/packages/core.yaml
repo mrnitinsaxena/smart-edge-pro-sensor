@@ -51,7 +51,7 @@ substitutions:
   device_name: "pro-sensor"
   model: "Smart Edge Pro Sensor"
   hardware_version: "2025.08.19"
-  firmware_version: "2026.12.01"
+  firmware_version: "2026.12.02"
   project_id: "Resonate to Innovate.Smart Edge Pro Sensor"
   # Model - set by each model file in pro_sensor/; must match the radar (decides which update file the device follows):
   #   pro-sensor           no radar
@@ -137,6 +137,8 @@ substitutions:
     file: sen0609-uart.yaml
   mr24hpc1_uart_capabilities: !include
     file: mr24hpc1-uart.yaml
+  presence_delay_capabilities: !include
+    file: core-presence-delay.yaml
   radar2_ld2450_capabilities: !include
     file: hlk-ld2450-uart.yaml
     vars:
@@ -174,6 +176,7 @@ packages:
   sen0395_capabilities: ${ sen0395_uart_capabilities if radar1_sen0395 is defined and radar1_sen0395 else {} }
   sen0609_capabilities: ${ sen0609_uart_capabilities if radar1_sen0609 is defined and radar1_sen0609 else {} }
   mr24hpc1_capabilities: ${ mr24hpc1_uart_capabilities if radar1_mr24hpc1 is defined and radar1_mr24hpc1 else {} }
+  presence_delay_capabilities: ${ presence_delay_capabilities if (radar1_ld2410 is defined and radar1_ld2410) or (radar1_ld2412 is defined and radar1_ld2412) or (radar1_ld2420 is defined and radar1_ld2420) or (radar1_ld2450 is defined and radar1_ld2450) or (radar1_sen0395 is defined and radar1_sen0395) or (radar1_sen0609 is defined and radar1_sen0609) or (radar1_mr24hpc1 is defined and radar1_mr24hpc1) or (radar2_ld2450 is defined and radar2_ld2450) else {} }   # only on models with a radar
   radar2_capabilities: ${ radar2_ld2450_capabilities if radar2_ld2450 is defined and radar2_ld2450 and not (radar1_ld2450 is defined and radar1_ld2450) else {} }   # LD2450 only once
 
 time:
