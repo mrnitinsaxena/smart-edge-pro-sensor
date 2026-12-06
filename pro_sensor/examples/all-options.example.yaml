@@ -77,4 +77,4 @@ substitutions:
   # board_reserve_ma: "300"
 
 packages:
-  core: github://mrnitinsaxena/smart-edge-pro-sensor/pro_sensor/packages/core.yaml@v2026.12.02
+  core: github://mrnitinsaxena/smart-edge-pro-sensor/pro_sensor/packages/core.yaml@v2026.12.06
