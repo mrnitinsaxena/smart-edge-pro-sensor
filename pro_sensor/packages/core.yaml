@@ -51,7 +51,7 @@ substitutions:
   device_name: "pro-sensor"
   model: "Smart Edge Pro Sensor"
   hardware_version: "2025.08.19"
-  firmware_version: "2026.12.02"
+  firmware_version: "2026.12.06"
   project_id: "Resonate to Innovate.Smart Edge Pro Sensor"
   # Model - set by each model file in pro_sensor/; must match the radar (decides which update file the device follows):
   #   pro-sensor           no radar
@@ -418,11 +418,13 @@ binary_sensor:
             then:
               - rtttl.stop:
         - lambda: |-
+            // A plain turn-off stops the effect. Don't add set_effect() to a turn-off call:
+            // ESPHome then ignores the effect AND skips its automatic effect stop, so the light
+            // would come back on with the emergency effect.
             auto *led = id(led_onboard);
             if (led->remote_values.is_on()) {
               auto call = led->turn_off();
               call.set_brightness(0.25f);
-              call.set_effect("None");
               call.perform();
             }
         - script.execute: strip_alert_end
@@ -785,7 +787,14 @@ script:
       - lambda: |-
           if (!id(strip_in_alert)) return;
           id(strip_in_alert) = false;
-          auto call = id(led_strip)->make_call();
+          auto *strip = id(led_strip);
+          if (!id(strip_saved_values).is_on()) {
+            // Strip was off before the alert: a plain turn-off also stops the emergency effect.
+            // (An effect in a turn-off call is ignored and blocks that automatic stop.)
+            strip->turn_off().perform();
+            return;
+          }
+          auto call = strip->make_call();
           call.from_light_color_values(id(strip_saved_values));
           call.set_effect(id(strip_saved_effect).empty() ? std::string("None") : id(strip_saved_effect));
           call.perform();
