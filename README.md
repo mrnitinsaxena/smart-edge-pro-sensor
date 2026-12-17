@@ -15,7 +15,7 @@ ESPHome firmware for the **Smart Edge Pro Sensor** by [Resonate to Innovate](htt
 
 ## Features
 
-- **Environment:** temperature and humidity (AHT20) and illuminance (BH1750), each with an adjustable calibration offset
+- **Environment:** temperature and humidity (AHT20) and illuminance (BH1750). The board's own heat is removed automatically using the chip temperature, and humidity is recalculated at the corrected temperature; the Temperature, Humidity and Illuminance Offsets (default 0) are only for fine-tuning
 - **Presence (optional):** works with the HLK-LD2410, LD2412, LD2420 and LD2450, DFRobot SEN0395 and SEN0609, and Seeed MR24HPC1 mmWave radars; dual-radar models add an HLK-LD2450 as a second radar
 - **IR control (optional):** Samsung and Sony TVs, air conditioners (every IR remote model built into ESPHome: Daikin, Panasonic, LG, Samsung, Hitachi, Mitsubishi, Toshiba, Fujitsu General / O General, Gree, Whirlpool, Midea and more), Atomberg fans; also works as a Home Assistant infrared remote adapter for any other remote
 - **Alerts:** a high-temperature alert with an adjustable threshold, a siren and an emergency LED pattern; follows Alarmo automatically, and an **External alarm** switch lets any Home Assistant automation sound the siren
@@ -82,7 +82,7 @@ You can also start from scratch:
 
 ```yaml
 packages:
-  smart_edge: github://mrnitinsaxena/smart-edge-pro-sensor/pro_sensor/pro-sensor-sen0395.yaml@v2026.12.06
+  smart_edge: github://mrnitinsaxena/smart-edge-pro-sensor/pro_sensor/pro-sensor-sen0395.yaml@v2026.12.17
 
 wifi:
   ssid: !secret wifi_ssid
