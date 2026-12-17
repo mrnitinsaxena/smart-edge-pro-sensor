@@ -15,7 +15,7 @@ ESPHome firmware for the **Smart Edge Pro Sensor** by [Resonate to Innovate](htt
 
 ## Features
 
-- **Environment:** temperature and humidity (AHT20) and illuminance (BH1750). The board's own heat is removed automatically using the chip temperature, and humidity is recalculated at the corrected temperature; the Temperature, Humidity and Illuminance Offsets (default 0) are only for fine-tuning
+- **Environment:** temperature and humidity (AHT20) and illuminance (BH1750). The board's own heat is removed automatically using the chip temperature, and humidity is recalculated at the corrected temperature; each sensor can be calibrated against your own thermometer with one button (see *Calibrating temperature and humidity*); the Temperature, Humidity and Illuminance Offsets (default 0) are only for fine-tuning
 - **Presence (optional):** works with the HLK-LD2410, LD2412, LD2420 and LD2450, DFRobot SEN0395 and SEN0609, and Seeed MR24HPC1 mmWave radars; dual-radar models add an HLK-LD2450 as a second radar
 - **IR control (optional):** Samsung and Sony TVs, air conditioners (every IR remote model built into ESPHome: Daikin, Panasonic, LG, Samsung, Hitachi, Mitsubishi, Toshiba, Fujitsu General / O General, Gree, Whirlpool, Midea and more), Atomberg fans; also works as a Home Assistant infrared remote adapter for any other remote
 - **Alerts:** a high-temperature alert with an adjustable threshold, a siren and an emergency LED pattern; follows Alarmo automatically, and an **External alarm** switch lets any Home Assistant automation sound the siren
@@ -82,7 +82,7 @@ You can also start from scratch:
 
 ```yaml
 packages:
-  smart_edge: github://mrnitinsaxena/smart-edge-pro-sensor/pro_sensor/pro-sensor-sen0395.yaml@v2026.12.17
+  smart_edge: github://mrnitinsaxena/smart-edge-pro-sensor/pro_sensor/pro-sensor-sen0395.yaml@v2026.12.18
 
 wifi:
   ssid: !secret wifi_ssid
@@ -191,6 +191,18 @@ The sensor also appears in Home Assistant as an infrared remote adapter, with tw
 - **Any other remote:** use a tool such as [HAIR](https://github.com/DAB-LABS/HAIR) to capture buttons through the **IR receiver** and send them through the **IR transmitter**.
 
 This runs alongside the built-in AC, TV and fan remotes. ESPHome marks this feature as experimental, so it may change in future updates.
+
+## Calibrating temperature and humidity
+
+The temperature sensor sits on the board, which warms it. The firmware removes that heat automatically using the chip temperature (default heat factor 0.22). To match your own thermometer exactly:
+
+1. Put your thermometer/hygrometer right next to the Pro Sensor (within about 10 cm, same height, out of sunlight and away from AC airflow).
+2. Leave both running for **30 minutes**. Don't restart the Pro Sensor during this time.
+3. On the device page in Home Assistant, open the hidden entities under **Configuration** and enable **Reference temperature**, **Reference humidity** and **Calibrate**.
+4. Type your thermometer's readings into **Reference temperature** and **Reference humidity** (leave Reference humidity at 0 to calibrate temperature only).
+5. Press **Calibrate**. The sensor works out and saves its **Temperature heat factor** and **Humidity Offset**, and sets **Temperature Offset** to 0. Temperature and Humidity update straight away.
+
+If nothing changes, check the device logs: Calibrate needs the device to have been running (the chip must be at least 5 °C warmer than the sensor). Recalibrate only after a big change, such as putting the sensor in an enclosure. **Raw temperature**, **Raw humidity** and **CPU Temperature** are available as hidden diagnostic entities.
 
 ## Factory reset
 
