@@ -51,7 +51,7 @@ substitutions:
   device_name: "pro-sensor"
   model: "Smart Edge Pro Sensor"
   hardware_version: "2025.08.19"
-  firmware_version: "2026.12.06"
+  firmware_version: "2026.12.17"
   project_id: "Resonate to Innovate.Smart Edge Pro Sensor"
   # Model - set by each model file in pro_sensor/; must match the radar (decides which update file the device follows):
   #   pro-sensor           no radar
@@ -89,6 +89,12 @@ substitutions:
   sound_siren: 'siren:d=8,o=5,b=100:d,e,d,e,d,e,d,e,d,e,d,e,d,e,d,e,d,e,d,e,d,e,d,e,d,e,d,e,d,e,d,e,d,e,d,e,d,e,d,e'
 
   board_reserve_ma: "300"
+
+  # Board-heat correction for the on-board AHT20 (measured on board 2025.08.19 against a BME280 on a lead):
+  #   room temperature = sensor temperature - heat_factor x (CPU temperature - sensor temperature)
+  #   humidity is recalculated at the room temperature, then humidity_correction is added.
+  temperature_heat_factor: "0.27"
+  humidity_correction: "8.5"
 
   ir_capabilities: !include
     file: core-ir.yaml
@@ -472,8 +478,14 @@ switch:
 sensor:
   - platform: internal_temperature
     name: CPU Temperature
+    id: cpu_temperature
     entity_category: diagnostic
     disabled_by_default: true
+    update_interval: 15s
+    filters:
+      - sliding_window_moving_average:   # ~5 min average: the board warms up slower than the chip
+          window_size: 20
+          send_every: 1
 
   - platform: wifi_signal
     name: WiFi signal
@@ -497,27 +509,58 @@ sensor:
           - throttle: 300s
           - delta: 10%
 
+  # Raw AHT20 readings (warmed by the board) - corrected below
   - platform: aht10
     variant: AHT20
     update_interval: 15s          # fast reaction for the high-temperature alert
     temperature:
-      name: Temperature
-      id: sensor_temperature
-      filters:
-        - lambda: |-
-            return x + id(sensor_temperature_offset).state;
-        - or:
-            - throttle: 300s
-            - delta: 0.2
+      id: aht_temperature_raw
+      internal: true
     humidity:
-      name: Humidity
-      id: sensor_humidity
-      filters:
-        - lambda: |-
-            return x + id(sensor_humidity_offset).state;
-        - or:
-            - throttle: 300s
-            - delta: 1.0
+      id: aht_humidity_raw
+      internal: true
+
+  # Room temperature: removes the board's heat using the CPU temperature, then the user's offset (default 0)
+  - platform: template
+    name: Temperature
+    id: sensor_temperature
+    unit_of_measurement: "°C"
+    device_class: temperature
+    state_class: measurement
+    accuracy_decimals: 2
+    update_interval: 15s
+    lambda: |-
+      const float t = id(aht_temperature_raw).state;
+      if (isnan(t)) return NAN;
+      const float cpu = id(cpu_temperature).state;
+      const float heat = isnan(cpu) ? 0.0f : ${temperature_heat_factor} * (cpu - t);
+      return t - heat + id(sensor_temperature_offset).state;
+    filters:
+      - or:
+          - throttle: 300s
+          - delta: 0.2
+
+  # Humidity at the room temperature (same moisture, cooler air), then the user's offset (default 0)
+  - platform: template
+    name: Humidity
+    id: sensor_humidity
+    unit_of_measurement: "%"
+    device_class: humidity
+    state_class: measurement
+    accuracy_decimals: 2
+    update_interval: 15s
+    lambda: |-
+      auto es = [](float T) { return 6.112f * expf(17.62f * T / (243.12f + T)); };   // saturation vapour pressure (hPa)
+      const float t = id(aht_temperature_raw).state;
+      const float rh = id(aht_humidity_raw).state;
+      const float room = id(sensor_temperature).state;
+      if (isnan(t) || isnan(rh) || isnan(room)) return NAN;
+      const float h = rh * es(t) / es(room) + ${humidity_correction} + id(sensor_humidity_offset).state;
+      return std::max(0.0f, std::min(100.0f, h));
+    filters:
+      - or:
+          - throttle: 300s
+          - delta: 1.0
 
 text_sensor:
   - platform: wifi_info
@@ -587,7 +630,7 @@ number:
     min_value: -20
     max_value: 20
     step: 0.1
-    initial_value: -1.5
+    initial_value: 0              # fine-tune only; board heat is corrected automatically
     unit_of_measurement: "°C"
     icon: mdi:thermometer-lines
     entity_category: config
@@ -600,7 +643,7 @@ number:
     min_value: -20
     max_value: 20
     step: 0.1
-    initial_value: -5
+    initial_value: 0              # fine-tune only; humidity is recalculated automatically
     unit_of_measurement: "%"
     icon: mdi:water-percent
     entity_category: config
