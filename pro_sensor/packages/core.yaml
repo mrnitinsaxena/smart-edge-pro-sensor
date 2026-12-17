@@ -51,7 +51,7 @@ substitutions:
   device_name: "pro-sensor"
   model: "Smart Edge Pro Sensor"
   hardware_version: "2025.08.19"
-  firmware_version: "2026.12.17"
+  firmware_version: "2026.12.18"
   project_id: "Resonate to Innovate.Smart Edge Pro Sensor"
   # Model - set by each model file in pro_sensor/; must match the radar (decides which update file the device follows):
   #   pro-sensor           no radar
@@ -91,9 +91,10 @@ substitutions:
   board_reserve_ma: "300"
 
   # Board-heat correction for the on-board AHT20 (measured on board 2025.08.19 against a BME280 on a lead):
-  #   room temperature = sensor temperature - heat_factor x (CPU temperature - sensor temperature)
+  #   room temperature = sensor temperature - heat factor x (CPU temperature - sensor temperature)
   #   humidity is recalculated at the room temperature, then humidity_correction is added.
-  temperature_heat_factor: "0.27"
+  # The heat factor is a hidden setting (default below); the Calibrate button works it out from a reference.
+  temperature_heat_factor: "0.22"
   humidity_correction: "8.5"
 
   ir_capabilities: !include
@@ -514,11 +515,15 @@ sensor:
     variant: AHT20
     update_interval: 15s          # fast reaction for the high-temperature alert
     temperature:
+      name: Raw temperature
       id: aht_temperature_raw
-      internal: true
+      entity_category: diagnostic
+      disabled_by_default: true
     humidity:
+      name: Raw humidity
       id: aht_humidity_raw
-      internal: true
+      entity_category: diagnostic
+      disabled_by_default: true
 
   # Room temperature: removes the board's heat using the CPU temperature, then the user's offset (default 0)
   - platform: template
@@ -533,7 +538,7 @@ sensor:
       const float t = id(aht_temperature_raw).state;
       if (isnan(t)) return NAN;
       const float cpu = id(cpu_temperature).state;
-      const float heat = isnan(cpu) ? 0.0f : ${temperature_heat_factor} * (cpu - t);
+      const float heat = isnan(cpu) ? 0.0f : id(temperature_heat_factor).state * (cpu - t);
       return t - heat + id(sensor_temperature_offset).state;
     filters:
       - or:
@@ -561,6 +566,44 @@ sensor:
       - or:
           - throttle: 300s
           - delta: 1.0
+
+button:
+  # Works out the heat factor (and the humidity offset, if a reference humidity is set) from a reference device
+  - platform: template
+    name: Calibrate
+    id: calibrate_button
+    icon: mdi:tune-variant
+    entity_category: config
+    disabled_by_default: true
+    on_press:
+      - lambda: |-
+          const float t = id(aht_temperature_raw).state;
+          const float rh = id(aht_humidity_raw).state;
+          const float cpu = id(cpu_temperature).state;
+          const float ref_t = id(reference_temperature).state;
+          const float ref_h = id(reference_humidity).state;
+          if (isnan(t) || isnan(cpu) || isnan(ref_t)) {
+            ESP_LOGW("calibrate", "Not calibrated: enter Reference temperature and wait for the readings (raw %.2f, CPU %.2f, reference %.2f)", t, cpu, ref_t);
+            return;
+          }
+          if (cpu - t < 5.0f) {
+            ESP_LOGW("calibrate", "Not calibrated: the CPU (%.1f) must be at least 5 °C warmer than the sensor (%.1f); let the device run for 30 minutes", cpu, t);
+            return;
+          }
+          float k = (t - ref_t) / (cpu - t);
+          k = std::max(0.0f, std::min(0.5f, roundf(k * 1000.0f) / 1000.0f));
+          id(temperature_heat_factor).make_call().set_value(k).perform();
+          id(sensor_temperature_offset).make_call().set_value(0).perform();
+          ESP_LOGI("calibrate", "Heat factor %.3f (raw %.2f, CPU %.2f, reference %.2f)", k, t, cpu, ref_t);
+          if (!isnan(rh) && !isnan(ref_h) && ref_h > 0) {
+            auto es = [](float T) { return 6.112f * expf(17.62f * T / (243.12f + T)); };
+            const float corrected = rh * es(t) / es(ref_t) + ${humidity_correction};
+            float off = std::max(-20.0f, std::min(20.0f, roundf((ref_h - corrected) * 10.0f) / 10.0f));
+            id(sensor_humidity_offset).make_call().set_value(off).perform();
+            ESP_LOGI("calibrate", "Humidity offset %.1f (raw %.1f, corrected %.1f, reference %.1f)", off, rh, corrected, ref_h);
+          }
+          id(sensor_temperature).update();
+          id(sensor_humidity).update();
 
 text_sensor:
   - platform: wifi_info
@@ -594,6 +637,48 @@ text_sensor:
 
 
 number:
+  # Temperature calibration (hidden by default): heat factor, and the readings of a trusted reference device
+  - platform: template
+    name: Temperature heat factor
+    id: temperature_heat_factor
+    icon: mdi:thermometer-chevron-down
+    entity_category: config
+    disabled_by_default: true
+    optimistic: true
+    restore_value: true
+    min_value: 0
+    max_value: 0.5
+    step: 0.001
+    initial_value: ${temperature_heat_factor}
+    mode: box
+
+  - platform: template
+    name: Reference temperature
+    id: reference_temperature
+    icon: mdi:thermometer-check
+    entity_category: config
+    disabled_by_default: true
+    optimistic: true
+    min_value: -10
+    max_value: 60
+    step: 0.1
+    unit_of_measurement: "°C"
+    mode: box
+
+  - platform: template
+    name: Reference humidity
+    id: reference_humidity
+    icon: mdi:water-check
+    entity_category: config
+    disabled_by_default: true
+    optimistic: true
+    min_value: 0
+    max_value: 100
+    step: 0.1
+    initial_value: 0              # 0 = calibrate temperature only
+    unit_of_measurement: "%"
+    mode: box
+
   - platform: template
     name: "Strip length"
     id: led_strip_length
