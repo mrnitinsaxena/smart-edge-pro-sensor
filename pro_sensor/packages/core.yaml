@@ -51,7 +51,7 @@ substitutions:
   device_name: "pro-sensor"
   model: "Smart Edge Pro Sensor"
   hardware_version: "2025.08.19"
-  firmware_version: "2026.12.20"
+  firmware_version: "2026.12.21"
   project_id: "Resonate to Innovate.Smart Edge Pro Sensor"
   # Model - set by each model file in pro_sensor/; must match the radar (decides which update file the device follows):
   #   pro-sensor           no radar
@@ -756,6 +756,28 @@ select:
       then:
         - script.execute: apply_led_cap
 
+interval:
+  # Notification light: record the user's own setting (not status signals) so it survives a
+  # restart. Checked every second instead of on_state, so every change is caught; the globals
+  # only change (and are only written to flash) when the setting really changes.
+  - interval: 1s
+    then:
+      - lambda: |-
+          if (id(onboard_status)) return;
+          auto *led = id(led_onboard);
+          const auto &v = led->remote_values;
+          if (id(onboard_user_on) != v.is_on()) id(onboard_user_on) = v.is_on();
+          if (!v.is_on()) return;                       // off: keep the last colour/brightness
+          if (id(onboard_user_brightness) != v.get_brightness()) id(onboard_user_brightness) = v.get_brightness();
+          if (id(onboard_user_red) != v.get_red()) id(onboard_user_red) = v.get_red();
+          if (id(onboard_user_green) != v.get_green()) id(onboard_user_green) = v.get_green();
+          if (id(onboard_user_blue) != v.get_blue()) id(onboard_user_blue) = v.get_blue();
+          static const char *const names[] = {"None", "emergency", "info", "warning", "error", "alert"};
+          uint8_t e = 0;
+          for (uint8_t i = 0; i < 6; i++)
+            if (led->get_effect_name() == names[i]) e = i;
+          if (id(onboard_user_effect) != e) id(onboard_user_effect) = e;
+
 light:
   # On-board status LED - always present, shows boot / Wi-Fi / alert signals
   - platform: esp32_rmt_led_strip
@@ -822,22 +844,6 @@ light:
     on_state:
       then:
         - script.execute: apply_led_cap
-        - lambda: |-
-            // Remember the user's own setting (not status signals), so it survives a restart
-            if (id(onboard_status)) return;
-            auto *led = id(led_onboard);
-            const auto &v = led->remote_values;
-            id(onboard_user_on) = v.is_on();
-            if (!v.is_on()) return;
-            id(onboard_user_brightness) = v.get_brightness();
-            id(onboard_user_red) = v.get_red();
-            id(onboard_user_green) = v.get_green();
-            id(onboard_user_blue) = v.get_blue();
-            static const char *const names[] = {"None", "emergency", "info", "warning", "error", "alert"};
-            uint8_t e = 0;
-            for (uint8_t i = 0; i < 6; i++)
-              if (led->get_effect_name() == names[i]) e = i;
-            id(onboard_user_effect) = e;
 
   # External WS2812 strip on the LED connector - independent light, enabled with "External LED strip"
   - platform: esp32_rmt_led_strip
@@ -1033,4 +1039,9 @@ script:
           const float per_led_ma = emergency ? 10.0f : 60.0f;
           const float c = std::max(0.05f, std::min(1.0f, budget / (n * per_led_ma)));
           out->set_correction(c, c, c);
+          // The correction is applied when the LED colours are worked out, not when they're sent.
+          // Work them out again now (and send them), otherwise a strip restored at start-up keeps
+          // showing full, uncapped brightness until it's next changed. A running effect redraws
+          // itself every frame, so update_state() leaves it alone.
+          out->update_state(id(led_strip));
           ESP_LOGI("power", "Supply %.0f mA, strip %d LEDs, cap %.0f%%", supply, (int) n, c * 100);

@@ -264,6 +264,44 @@ light:
     output: ${sen0609_id}_led_output
     restore_mode: RESTORE_DEFAULT_OFF
     entity_category: config
+    # Applied to the radar straight away (no Save needed)
+    on_turn_on:
+      - script.execute: ${sen0609_id}_led_apply
+    on_turn_off:
+      - script.execute: ${sen0609_id}_led_apply
+
+globals:
+  - id: ${sen0609_id}_led_busy      # true during Save Setting / Factory Reset (they set the LED themselves)
+    type: bool
+    initial_value: "false"
+
+script:
+  # Send the LED setting to the radar: stop it, set the LED, save, start it again (about 3 s).
+  # Skipped at start-up (the light is only being restored) and during Save Setting / Factory Reset.
+  - id: ${sen0609_id}_led_apply
+    mode: restart
+    then:
+      - if:
+          condition:
+            lambda: 'return App.is_setup_complete() && !id(${sen0609_id}_led_busy);'
+          then:
+            - uart.write: { id: "${uart_id}", data: "sensorStop\r\n" }
+            - delay: 1s
+            - if:
+                condition:
+                  light.is_on: ${sen0609_id}_led
+                then:
+                  uart.write: { id: "${uart_id}", data: "setLedMode 1 0\r\n" }
+                else:
+                  uart.write: { id: "${uart_id}", data: "setLedMode 1 1\r\n" }
+            - delay: 1s
+            - uart.write: { id: "${uart_id}", data: "saveConfig\r\n" }
+            - delay: 1s
+            - if:
+                condition:
+                  switch.is_on: ${sen0609_id}_enable_sensor   # only restart it if it was running
+                then:
+                  - uart.write: { id: "${uart_id}", data: "sensorStart\r\n" }
 
 output:
   - platform: template
@@ -300,6 +338,7 @@ button:
     id: ${sen0609_id}_save_setting
     entity_category: config
     on_press:
+      - lambda: 'id(${sen0609_id}_led_busy) = true;'
       - switch.turn_off: ${sen0609_id}_enable_sensor
       - delay: 1s
       # Distance
@@ -319,6 +358,7 @@ button:
             uart.write: { id: "${uart_id}", data: "setMicroMotion 1\r\n" }
           else:
             uart.write: { id: "${uart_id}", data: "setMicroMotion 0\r\n" }
+      - delay: 1s                 # the radar needs a pause between commands
       # LED
       - if:
           condition:
@@ -327,6 +367,7 @@ button:
             uart.write: { id: "${uart_id}", data: "setLedMode 1 0\r\n" }
           else:
             uart.write: { id: "${uart_id}", data: "setLedMode 1 1\r\n" }
+      - delay: 1s
       - if:
           condition:
             lambda: 'return id(${sen0609_id}_mode).current_option() == "Presence Detection";'
@@ -396,6 +437,7 @@ button:
             - delay: 1s
       - switch.turn_on: ${sen0609_id}_enable_sensor
       - delay: 1s
+      - lambda: 'id(${sen0609_id}_led_busy) = false;'
       - button.press: ${sen0609_id}_restart
 
   - platform: template
@@ -425,6 +467,7 @@ button:
     icon: mdi:cog-counterclockwise
     entity_category: config
     on_press:
+      - lambda: 'id(${sen0609_id}_led_busy) = true;'
       - switch.turn_off: ${sen0609_id}_enable_sensor
       - delay: 1s
       - uart.write: { id: "${uart_id}", data: "resetCfg\r\n" }
@@ -452,6 +495,7 @@ button:
           value: 5.0
       - light.turn_on:
           id: ${sen0609_id}_led
+      - lambda: 'id(${sen0609_id}_led_busy) = false;'
       - button.press: ${sen0609_id}_restart
 
 number:
