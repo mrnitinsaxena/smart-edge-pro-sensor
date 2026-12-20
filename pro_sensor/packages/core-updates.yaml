@@ -27,7 +27,7 @@ script:
     mode: restart
     then:
       # The first check runs right after Wi-Fi connects; wait until Home Assistant has
-      # connected too (that turns the status LED off), so the pulse isn't cut short.
+      # connected too (that ends the status signal), so the pulse isn't cut short.
       - wait_until:
           condition:
             api.connected:
@@ -47,7 +47,8 @@ script:
                 green: 0.7
                 blue: 0
             - delay: 20s
-            - lambda: |-
-                auto *led = id(led_onboard);
-                if (!id(safety_alert).state && led->remote_values.is_on() && led->get_effect_name() == "info")
-                  led->turn_off().perform();
+            - if:
+                condition:
+                  lambda: 'return !id(safety_alert).state && id(led_onboard)->get_effect_name() == "info";'
+                then:
+                  - script.execute: onboard_restore   # back to the user's setting

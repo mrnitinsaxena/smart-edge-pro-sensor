@@ -51,7 +51,7 @@ substitutions:
   device_name: "pro-sensor"
   model: "Smart Edge Pro Sensor"
   hardware_version: "2025.08.19"
-  firmware_version: "2026.12.18"
+  firmware_version: "2026.12.20"
   project_id: "Resonate to Innovate.Smart Edge Pro Sensor"
   # Model - set by each model file in pro_sensor/; must match the radar (decides which update file the device follows):
   #   pro-sensor           no radar
@@ -257,6 +257,8 @@ esphome:
               - delay: 1ms
               - rtttl.play:
                   rtttl: ${sound_one_beep}
+            else:
+              - script.execute: onboard_restore   # no status pulse: show the user's setting now
     - priority: 600
       then:
         - lambda: |-
@@ -339,9 +341,7 @@ api:
         not:
           - binary_sensor.is_on: safety_alert
       then:
-        - lambda: |-
-            auto *led = id(led_onboard);
-            if (led->remote_values.is_on()) led->turn_off().perform();
+        - script.execute: onboard_restore      # status done: back to the user's setting
         - if:
             condition:
               switch.is_off: dnd
@@ -424,16 +424,7 @@ binary_sensor:
               rtttl.is_playing:
             then:
               - rtttl.stop:
-        - lambda: |-
-            // A plain turn-off stops the effect. Don't add set_effect() to a turn-off call:
-            // ESPHome then ignores the effect AND skips its automatic effect stop, so the light
-            // would come back on with the emergency effect.
-            auto *led = id(led_onboard);
-            if (led->remote_values.is_on()) {
-              auto call = led->turn_off();
-              call.set_brightness(0.25f);
-              call.perform();
-            }
+        - script.execute: onboard_restore      # alert over: back to the user's setting
         - script.execute: strip_alert_end
         - lambda: 'wifi::global_wifi_component->set_reboot_timeout(15 * 60 * 1000);'   # back to the normal 15 min
 
@@ -828,9 +819,25 @@ light:
           update_interval: 0.25s
           min_brightness: 15%
           max_brightness: 100%
-    on_state: &led_on_state
+    on_state:
       then:
         - script.execute: apply_led_cap
+        - lambda: |-
+            // Remember the user's own setting (not status signals), so it survives a restart
+            if (id(onboard_status)) return;
+            auto *led = id(led_onboard);
+            const auto &v = led->remote_values;
+            id(onboard_user_on) = v.is_on();
+            if (!v.is_on()) return;
+            id(onboard_user_brightness) = v.get_brightness();
+            id(onboard_user_red) = v.get_red();
+            id(onboard_user_green) = v.get_green();
+            id(onboard_user_blue) = v.get_blue();
+            static const char *const names[] = {"None", "emergency", "info", "warning", "error", "alert"};
+            uint8_t e = 0;
+            for (uint8_t i = 0; i < 6; i++)
+              if (led->get_effect_name() == names[i]) e = i;
+            id(onboard_user_effect) = e;
 
   # External WS2812 strip on the LED connector - independent light, enabled with "External LED strip"
   - platform: esp32_rmt_led_strip
@@ -845,9 +852,40 @@ light:
     icon: mdi:led-strip-variant
     default_transition_length: 0s
     effects: *led_effects
-    on_state: *led_on_state
+    on_state:
+      then:
+        - script.execute: apply_led_cap
 
 globals:
+  # Notification light: the user's own setting, kept across restarts (the light itself isn't
+  # restored, because status signals - boot, Wi-Fi, alerts, updates - also use it)
+  - id: onboard_status              # true while the firmware is showing a status signal
+    type: bool
+    initial_value: "true"           # boot pulse until the first restore
+  - id: onboard_user_on
+    type: bool
+    restore_value: true
+    initial_value: "false"
+  - id: onboard_user_brightness
+    type: float
+    restore_value: true
+    initial_value: "0.5"
+  - id: onboard_user_red
+    type: float
+    restore_value: true
+    initial_value: "1.0"
+  - id: onboard_user_green
+    type: float
+    restore_value: true
+    initial_value: "1.0"
+  - id: onboard_user_blue
+    type: float
+    restore_value: true
+    initial_value: "1.0"
+  - id: onboard_user_effect         # 0 None, 1 emergency, 2 info, 3 warning, 4 error, 5 alert
+    type: uint8_t
+    restore_value: true
+    initial_value: "0"
   - id: strip_saved_values          # strip state before an alert, restored afterwards
     type: light::LightColorValues
   - id: strip_saved_effect
@@ -876,6 +914,7 @@ script:
       stage: int        # 0 = started, 1 = finished, 2 = failed
     then:
       - lambda: |-
+          id(onboard_status) = true;        // status signal: don't record it as the user's setting
           auto call = id(led_onboard)->turn_on();
           call.set_effect("None");
           call.set_brightness(0.6f);
@@ -927,6 +966,32 @@ script:
           call.set_effect(id(strip_saved_effect).empty() ? std::string("None") : id(strip_saved_effect));
           call.perform();
 
+  # Status signal finished: put the Notification light back to the user's own setting
+  - id: onboard_restore
+    mode: queued
+    then:
+      - lambda: |-
+          id(onboard_status) = false;
+          auto *led = id(led_onboard);
+          if (!id(onboard_user_on)) {
+            // A plain turn-off stops any effect. Don't add set_effect() to a turn-off call:
+            // ESPHome then ignores the effect AND skips its automatic effect stop.
+            // Brightness/colour are set so a later plain "on" from HA uses the user's last colour.
+            auto call = led->turn_off();
+            call.set_brightness(id(onboard_user_brightness));
+            call.set_rgb(id(onboard_user_red), id(onboard_user_green), id(onboard_user_blue));
+            call.perform();
+            return;
+          }
+          static const char *const names[] = {"None", "emergency", "info", "warning", "error", "alert"};
+          uint8_t e = id(onboard_user_effect);
+          if (e > 5) e = 0;
+          auto call = led->turn_on();
+          call.set_brightness(id(onboard_user_brightness));
+          call.set_rgb(id(onboard_user_red), id(onboard_user_green), id(onboard_user_blue));
+          call.set_effect(names[e]);
+          call.perform();
+
   # Show a status colour/effect on the on-board LED
   - id: led_show
     mode: queued
@@ -938,6 +1003,7 @@ script:
       blue: float
     then:
       - lambda: |-
+          id(onboard_status) = true;        // status signal: don't record it as the user's setting
           auto *led = id(led_onboard);
           auto call = led->turn_on();
           call.set_effect(effect);
